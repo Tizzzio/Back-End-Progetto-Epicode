@@ -6,6 +6,8 @@ Backend REST per la gestione di progetti e attività.
 
 ## Funzionalità
 
+TaskForge è un backend REST per organizzare progetti e attività. Permette agli utenti di collaborare, assegnare compiti, monitorarne lo stato e ricevere notifiche, con accesso protetto da JWT e ruoli differenziati. Utilizza Spring Boot e PostgreSQL e integra servizi esterni per dati dimostrativi e previsioni meteo.
+
 - Registrazione/login con JWT e tre ruoli (`ADMIN`, `MANAGER`, `MEMBER`).
 - Permessi: `ADMIN` può eliminare progetti, `MANAGER` può crearli, `MEMBER` può lavorare sulle attività.
 - Solo l'amministratore può assegnare i ruoli; la registrazione pubblica crea sempre un `MEMBER`.
@@ -39,28 +41,28 @@ Variabili opzionali: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (almen
 
 ## Endpoint principali
 
-| Metodo | Endpoint | Auth |
-|---|---|---|
-| POST | `/api/auth/register` | no |
-| POST | `/api/auth/login` | no |
-| GET/PATCH | `/api/profile`, `/api/profile/image` | JWT |
-| GET/POST/PUT/DELETE | `/api/projects` | JWT; creazione manager/admin, eliminazione admin |
-| PUT/DELETE | `/api/projects/{id}/members/{userId}` | manager proprietario o admin (PUT aggiunge, DELETE rimuove) |
-| GET/POST/PUT | `/api/tasks` | JWT; accesso limitato al progetto/assegnatario |
-| PATCH | `/api/tasks/{id}/status?value=DONE` | JWT |
-| PATCH | `/api/tasks/{id}/labels` | JWT; body JSON array di ID |
-| GET | `/api/tasks/summary` | JWT |
-| GET/POST | `/api/tasks/{id}/comments` | JWT; solo utenti con accesso al progetto |
-| GET/POST/DELETE | `/api/labels` | lettura JWT, scrittura manager/admin, eliminazione admin |
-| GET/PATCH | `/api/notifications`, `/api/notifications/{id}/read` | JWT; ogni utente vede solo le proprie |
-| GET/PATCH | `/api/users`, `/api/users/{id}/role` | solo admin |
-| POST | `/api/integrations/projects/{id}/weather` | JWT |
-| GET | `/api/integrations/demo-user` | JWT |
+| Metodo              | Endpoint                                             | Auth                                                        |
+| ------------------- | ---------------------------------------------------- | ----------------------------------------------------------- |
+| POST                | `/api/auth/register`                                 | no                                                          |
+| POST                | `/api/auth/login`                                    | no                                                          |
+| GET/PATCH           | `/api/profile`, `/api/profile/image`                 | JWT                                                         |
+| GET/POST/PUT/DELETE | `/api/projects`                                      | JWT; creazione manager/admin, eliminazione admin            |
+| PUT/DELETE          | `/api/projects/{id}/members/{userId}`                | manager proprietario o admin (PUT aggiunge, DELETE rimuove) |
+| GET/POST/PUT        | `/api/tasks`                                         | JWT; accesso limitato al progetto/assegnatario              |
+| PATCH               | `/api/tasks/{id}/status?value=DONE`                  | JWT                                                         |
+| PATCH               | `/api/tasks/{id}/labels`                             | JWT; body JSON array di ID                                  |
+| GET                 | `/api/tasks/summary`                                 | JWT                                                         |
+| GET/POST            | `/api/tasks/{id}/comments`                           | JWT; solo utenti con accesso al progetto                    |
+| GET/POST/DELETE     | `/api/labels`                                        | lettura JWT, scrittura manager/admin, eliminazione admin    |
+| GET/PATCH           | `/api/notifications`, `/api/notifications/{id}/read` | JWT; ogni utente vede solo le proprie                       |
+| GET/PATCH           | `/api/users`, `/api/users/{id}/role`                 | solo admin                                                  |
+| POST                | `/api/integrations/projects/{id}/weather`            | JWT                                                         |
+| GET                 | `/api/integrations/demo-user`                        | JWT                                                         |
 
 L'immagine profilo si aggiorna con `PATCH /api/profile/image` e un body JSON, per esempio:
 
 ```json
-{"url":"https://example.com/avatar.png"}
+{ "url": "https://example.com/avatar.png" }
 ```
 
 Per le rotte protette inviare un header `Authorization` con schema `Bearer` e il token restituito dal login. Gli errori restituiscono JSON con timestamp, stato e messaggio; dati invalidi ricevono `400`, accesso negato `403`, credenziali errate `401`, risorse inesistenti `404` e conflitti dati `409`.
