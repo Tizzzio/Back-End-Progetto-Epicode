@@ -13,6 +13,9 @@ import java.util.*;
 public class JwtService {
     private final SecretKey key; private final long expiration;
     public JwtService(@Value("${app.jwt.secret}") String secret,@Value("${app.jwt.expiration-ms}") long expiration) {
+        if (secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET must contain at least 32 bytes");
+        }
         key=Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)); this.expiration=expiration;
     }
     public String generate(UserDetails user) { return Jwts.builder().subject(user.getUsername()).claim("roles",user.getAuthorities().stream().map(a->a.getAuthority()).toList()).issuedAt(new Date()).expiration(new Date(System.currentTimeMillis()+expiration)).signWith(key).compact(); }

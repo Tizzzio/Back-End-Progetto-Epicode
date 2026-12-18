@@ -5,9 +5,6 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.*;
 public interface ProjectRepository extends JpaRepository<Project,Long> {
-    @Query("select p from Project p where (:q is null or lower(p.name) like lower(concat('%',:q,'%'))) and (:before is null or p.deadline <= :before) order by p.deadline asc")
-    List<Project> search(@Param("q") String query, @Param("before") LocalDate before);
-
     @Query("""
         select distinct p from Project p left join p.members member
         where (:admin = true

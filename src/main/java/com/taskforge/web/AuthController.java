@@ -13,7 +13,10 @@ import java.util.*;
 @RestController @RequestMapping("/api/auth") @RequiredArgsConstructor
 public class AuthController {
     private final UserRepository users; private final PasswordEncoder encoder; private final AuthenticationManager auth; private final JwtService jwt;
-    public record Register(@Email @NotBlank String email,@Size(min=8) String password,@NotBlank String firstName,@NotBlank String lastName){}
+    public record Register(@Email @NotBlank @Size(max=254) String email,
+                           @NotBlank @Size(min=8,max=72) String password,
+                           @NotBlank @Size(max=100) String firstName,
+                           @NotBlank @Size(max=100) String lastName){}
     public record Login(@Email @NotBlank String email,@NotBlank String password){}
     @PostMapping("/register") @ResponseStatus(HttpStatus.CREATED)
     public Map<String,Object> register(@Valid @RequestBody Register request){

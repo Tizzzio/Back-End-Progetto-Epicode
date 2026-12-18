@@ -2,6 +2,7 @@ package com.taskforge;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.taskforge.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
+        "app.jwt.secret=integration-test-secret-key-at-least-32-bytes",
         "app.bootstrap-admin.email=admin@taskforge.test",
         "app.bootstrap-admin.password=strong-test-password-123"
 })
@@ -30,8 +32,14 @@ class TaskForgeApiIntegrationTest {
 
     @Test
     void authenticatedProjectTaskAndCollaborationFlow() throws Exception {
+        assertThrows(IllegalStateException.class, () -> new JwtService("short", 60_000));
         mvc.perform(get("/api/profile")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("Authentication required"));
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"invalid@taskforge.test","password":null,"firstName":"Bad","lastName":"Input"}
+                                """))
+                .andExpect(status().isBadRequest());
         JsonNode registered = body(mvc.perform(post("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -101,6 +109,16 @@ class TaskForgeApiIntegrationTest {
                 .andExpect(status().isCreated()).andReturn());
         long taskId = task.path("id").asLong();
         assertEquals(1, task.path("labels").size());
+
+        mvc.perform(post("/api/tasks")
+                        .header("Authorization", bearer(adminToken)).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Fix login issue","priority":"URGENT","projectId":%d,
+                                 "assigneeId":%d,"type":"BUG","severity":"HIGH"}
+                                """.formatted(projectId, memberId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.type").value("BUG"))
+                .andExpect(jsonPath("$.severity").value("HIGH"));
 
         mvc.perform(put("/api/tasks/{id}", taskId).header("Authorization", bearer(adminToken))
                         .contentType(MediaType.APPLICATION_JSON)

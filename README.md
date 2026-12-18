@@ -4,9 +4,9 @@ Backend REST per la gestione di progetti e attività.
 
 **Stack:** Java 17, Spring Boot 3, Spring Data JPA e PostgreSQL.
 
-## Funzionalità
+L'applicazione permette di organizzare progetti e attività, collaborare con utenti dotati di ruoli diversi e consultare dati esterni come il meteo.
 
-TaskForge è un backend REST per organizzare progetti e attività. Permette agli utenti di collaborare, assegnare compiti, monitorarne lo stato e ricevere notifiche, con accesso protetto da JWT e ruoli differenziati. Utilizza Spring Boot e PostgreSQL e integra servizi esterni per dati dimostrativi e previsioni meteo.
+## Funzionalità
 
 - Registrazione/login con JWT e tre ruoli (`ADMIN`, `MANAGER`, `MEMBER`).
 - Permessi: `ADMIN` può eliminare progetti, `MANAGER` può crearli, `MEMBER` può lavorare sulle attività.
@@ -24,20 +24,17 @@ Requisiti: Java 17, Maven 3.9+, Docker.
 
 ```powershell
 docker compose up -d
-mvn spring-boot:run
-```
-
-Per creare il primo amministratore, impostare le variabili prima dell'avvio (PowerShell):
-
-```powershell
+$bytes = New-Object byte[] 32
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
 $env:TASKFORGE_ADMIN_EMAIL = "admin@example.com"
 $env:TASKFORGE_ADMIN_PASSWORD = "una-password-lunga-e-unica"
 mvn spring-boot:run
 ```
 
-La password di bootstrap deve avere almeno 12 caratteri. Al primo avvio viene creato l'account solo se l'indirizzo non esiste già. La password non viene restituita dalle API. Senza queste variabili si può registrare un membro, ma per funzioni amministrative occorre configurare un amministratore.
+`JWT_SECRET` è obbligatorio e deve contenere almeno 32 byte. Il comando genera un valore casuale valido per l'ambiente corrente; non inserirlo nel repository. Le ultime due variabili creano il primo amministratore e possono essere omesse se non serve. La password di bootstrap deve avere almeno 12 caratteri. Al primo avvio viene creato l'account solo se l'indirizzo non esiste già; la password non viene restituita dalle API.
 
-Variabili opzionali: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (almeno 32 caratteri), `JWT_EXPIRATION_MS`, `PORT`, `CORS_ORIGINS`, `TASKFORGE_ADMIN_EMAIL`, `TASKFORGE_ADMIN_PASSWORD`, `TASKFORGE_ADMIN_FIRST_NAME`, `TASKFORGE_ADMIN_LAST_NAME`.
+Variabili opzionali: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_EXPIRATION_MS`, `PORT`, `CORS_ORIGINS`, `TASKFORGE_ADMIN_EMAIL`, `TASKFORGE_ADMIN_PASSWORD`, `TASKFORGE_ADMIN_FIRST_NAME`, `TASKFORGE_ADMIN_LAST_NAME`.
 
 ## Endpoint principali
 
