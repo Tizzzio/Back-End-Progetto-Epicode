@@ -137,6 +137,19 @@ class TaskForgeApiIntegrationTest {
         mvc.perform(patch("/api/tasks/{id}/status", taskId)
                         .header("Authorization", bearer(memberToken)).param("value", "IN_PROGRESS"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+        mvc.perform(patch("/api/tasks/{id}/status", taskId)
+                        .header("Authorization", bearer(memberToken)).param("value", "INVALID"))
+                .andExpect(status().isBadRequest());
+        JsonNode outsider = body(mvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email":"outsider@taskforge.test","password":"outsider-password-123",
+                         "firstName":"Luca","lastName":"Verdi"}
+                        """))
+                .andExpect(status().isCreated()).andReturn());
+        mvc.perform(post("/api/integrations/projects/{id}/weather", projectId)
+                        .header("Authorization", bearer(outsider.path("token").asText())))
+                .andExpect(status().isForbidden());
         mvc.perform(get("/api/tasks/summary").header("Authorization", bearer(memberToken)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.IN_PROGRESS").value(1));
         mvc.perform(post("/api/tasks").header("Authorization", bearer(memberToken))

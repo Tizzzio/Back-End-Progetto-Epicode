@@ -9,6 +9,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import java.time.Instant;
 import java.util.*;
 @RestControllerAdvice
@@ -17,6 +18,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(NoSuchElementException.class) ResponseEntity<Map<String,Object>> notFound(NoSuchElementException e){return error(HttpStatus.NOT_FOUND,e.getMessage());}
     @ExceptionHandler({IllegalArgumentException.class,ConstraintViolationException.class}) ResponseEntity<Map<String,Object>> badRequest(Exception e){return error(HttpStatus.BAD_REQUEST,e.getMessage());}
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class) ResponseEntity<Map<String,Object>> typeMismatch(MethodArgumentTypeMismatchException e){return error(HttpStatus.BAD_REQUEST,"Invalid value for parameter: "+e.getName());}
     @ExceptionHandler(AuthenticationException.class) ResponseEntity<Map<String,Object>> unauthorized(){return error(HttpStatus.UNAUTHORIZED,"Invalid credentials");}
     @ExceptionHandler(AccessDeniedException.class) ResponseEntity<Map<String,Object>> forbidden(){return error(HttpStatus.FORBIDDEN,"You do not have permission to perform this action");}
     @ExceptionHandler(DataIntegrityViolationException.class) ResponseEntity<Map<String,Object>> conflict(){return error(HttpStatus.CONFLICT,"The request conflicts with existing data");}
